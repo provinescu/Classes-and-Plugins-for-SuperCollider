@@ -44,8 +44,6 @@ Example:
 MyClass.new;
 ```
 
-Some components may require additional dependencies such as [VSTPlugin](https://github.com/Spacechild1/vstplugin).
-
 ## Troubleshooting
 
 If a class or plugin is unavailable:
