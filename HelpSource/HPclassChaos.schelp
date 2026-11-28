@@ -1,0 +1,111 @@
+TITLE:: HPclassChaos
+summary:: Logistic-map chaotic value generator
+categories:: Libraries>Chaotic Systems
+
+DESCRIPTION::
+HPclassChaos implements the logistic map, a simple nonlinear recurrence commonly used to generate periodic or chaotic sequences.
+
+The next value is calculated as:
+
+CODE::
+data = kchaos * data * (1 - data);
+::
+
+For values of code::data:: between 0 and 1, the behavior depends strongly on code::kchaos::. Values near 4 generally produce chaotic motion, while lower values may converge or become periodic.
+
+CLASSMETHODS::
+
+METHOD:: new
+Creates and initializes a logistic-map generator.
+
+ARGUMENT:: k
+The chaos coefficient. A nil value selects a random value between 3 and 4.
+
+ARGUMENT:: d
+The initial state. A nil value selects a random value between 0 and 1.
+
+RETURNS::
+An HPclassChaos instance.
+
+INSTANCEMETHODS::
+
+METHOD:: next
+Calculates and stores the next logistic-map value.
+
+RETURNS::
+The new value of code::data::.
+
+METHOD:: kchaos
+Gets the current chaos coefficient.
+
+RETURNS::
+A Number.
+
+METHOD:: kchaos_
+Sets the chaos coefficient.
+
+ARGUMENT:: value
+The new coefficient.
+
+RETURNS::
+The assigned value.
+
+METHOD:: data
+Gets the current state.
+
+RETURNS::
+A Number.
+
+METHOD:: data_
+Sets the current state.
+
+ARGUMENT:: value
+The new state.
+
+RETURNS::
+The assigned value.
+
+EXAMPLES::
+
+SECTION:: Create a chaotic generator
+
+CODE::
+~chaos = HPclassChaos.new(
+    k: 3.9,
+    d: 0.2
+);
+::
+
+SECTION:: Generate a sequence
+
+CODE::
+20.do {
+    ~chaos.next.postln;
+};
+::
+
+SECTION:: Change the coefficient and reset the state
+
+CODE::
+~chaos.kchaos = 3.75;
+~chaos.data = 0.25;
+~chaos.next.postln;
+::
+
+SECTION:: Use the sequence as control data
+
+CODE::
+(
+Routine {
+    100.do {
+        var value = ~chaos.next;
+        [\chaosValue, value].postln;
+        0.05.wait;
+    };
+}.play(AppClock);
+)
+::
+
+NOTE::
+The class does not clip code::kchaos:: or code::data::. For the conventional logistic map, use an initial state between 0 and 1 and a coefficient between 0 and 4.
+::

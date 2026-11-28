@@ -1,0 +1,120 @@
+TITLE:: HPclassGenetiques
+summary:: Population-based genetic generator with crossover, mutation, and fitness
+categories:: Libraries>Machine Learning, Libraries>Genetic Algorithms
+
+DESCRIPTION::
+HPclassGenetiques implements a compact genetic process over several parallel populations. Each individual contains one value, or one value structure, for every population.
+
+For each call to code::next::, the class selects a parent according to fitness, creates two children using crossover and mutation, chooses the child closest to the input data, updates fitness values, and optionally inserts both children into the population.
+
+CLASSMETHODS::
+
+METHOD:: new
+Creates and initializes the genetic system.
+
+ARGUMENT:: p
+The number of parallel populations. A nil value defaults to 3. The value is clipped between 1 and 64.
+
+ARGUMENT:: i
+The number of individuals in each population. A nil value defaults to 64. The value is clipped between 1 and 256.
+
+RETURNS::
+An HPclassGenetiques instance.
+
+INSTANCEMETHODS::
+
+METHOD:: load
+Replaces all populations with previously saved population data.
+
+ARGUMENT:: p
+The population data. A nil value leaves the current populations unchanged.
+
+RETURNS::
+The receiver.
+
+METHOD:: save
+Returns all population data.
+
+RETURNS::
+An Array containing the current populations.
+
+METHOD:: next
+Creates and evaluates two children and optionally inserts them into the populations.
+
+ARGUMENT:: datasIn
+An Array containing one input value or value structure for each population.
+
+ARGUMENT:: mode
+When set to 1, inserts both generated children into individuals selected using inverse fitness. Any other value returns a child without modifying the populations. The default value is 1.
+
+ARGUMENT:: croisement
+The crossover probability. The default value is 0.5.
+
+ARGUMENT:: mutation
+The mutation probability applied independently to each population value. The default value is 0.05.
+
+ARGUMENT:: difference
+The maximum distance used to increase an individual's fitness. The default value is the current internal difference threshold, initially 0.01.
+
+ARGUMENT:: normalisation
+An Array of code::[minimum, maximum]:: ranges, one per population. Generated children are clipped using these ranges. The default ranges are code::[0, 1]::.
+
+RETURNS::
+The generated child whose distance from code::datasIn:: is the smallest.
+
+METHOD:: mutateValue
+Randomly mutates a scalar or Array.
+
+ARGUMENT:: source
+The source value. If it is an Array and mutation occurs, each element is replaced with a random value between 0 and 1. A scalar is replaced with one random value.
+
+ARGUMENT:: mutation
+The mutation probability.
+
+RETURNS::
+The mutated value, or the unchanged source when no mutation occurs.
+
+EXAMPLES::
+
+SECTION:: Create a genetic system
+
+CODE::
+~genetic = HPclassGenetiques.new(
+    p: 3,
+    i: 64
+);
+::
+
+SECTION:: Generate and update populations
+
+CODE::
+~child = ~genetic.next(
+    datasIn: [0.2, 0.5, 0.8],
+    mode: 1,
+    croisement: 0.5,
+    mutation: 0.05,
+    difference: 0.01,
+    normalisation: [[0, 1], [0, 1], [0, 1]]
+);
+~child.postln;
+::
+
+SECTION:: Generate without modifying populations
+
+CODE::
+~preview = ~genetic.next(
+    datasIn: [0.2, 0.5, 0.8],
+    mode: 0
+);
+::
+
+SECTION:: Save and restore populations
+
+CODE::
+~savedPopulations = ~genetic.save;
+~genetic.load(~savedPopulations);
+::
+
+NOTE::
+The class preserves its original normalization behavior: while each population is processed, all children created up to that point are clipped using the current population's normalization range.
+::

@@ -1,0 +1,110 @@
+TITLE:: HPclassKohonen
+summary:: Self-organizing map with neighborhood learning
+categories:: Libraries>Machine Learning
+
+DESCRIPTION::
+HPclassKohonen implements a Kohonen self-organizing map. The map is created as a regular multidimensional grid whose nodes contain a position, a radial position value, and a randomly initialized input-weight vector.
+
+The code::training:: method finds the best matching unit, optionally updates neighboring nodes, and returns both the winning node and the positions of its neighbors.
+
+CLASSMETHODS::
+
+METHOD:: new
+Creates and initializes a self-organizing map.
+
+ARGUMENT:: d
+The number of map dimensions. The default value is 2.
+
+ARGUMENT:: l
+The length of each map dimension. The default value is 12. The initial neighborhood distance is code::l / 6::.
+
+ARGUMENT:: vIn
+The size of the input vector and each node's weight vector. The default value is 3.
+
+RETURNS::
+An HPclassKohonen instance.
+
+INSTANCEMETHODS::
+
+METHOD:: setSomWeight
+Replaces the complete map data, including positions, radial values, and weight vectors.
+
+ARGUMENT:: weight
+The replacement map data.
+
+RETURNS::
+The receiver.
+
+METHOD:: getSomWeight
+Returns the complete map data.
+
+ARGUMENT:: weight
+This argument is retained by the class interface but is not used.
+
+RETURNS::
+The current map data.
+
+METHOD:: training
+Finds the best matching unit and optionally performs neighborhood learning.
+
+ARGUMENT:: vecteurInput
+The input vector. Its size should match the code::vIn:: value used when creating the map.
+
+ARGUMENT:: time
+The current training step. The default value is 1. Because the method does not return the updated time value, the caller should manage the training counter when repeated decay is required.
+
+ARGUMENT:: trainingTime
+The duration used for exponential decay of the learning rate and neighborhood distance. The default value is 1.
+
+ARGUMENT:: gate
+When set to 1, updates the map. Any other value performs matching without modifying weights. The default value is 1.
+
+RETURNS::
+An Array containing two elements: the winning map node and an Array of neighboring node positions.
+
+EXAMPLES::
+
+SECTION:: Create a two-dimensional map
+
+CODE::
+~som = HPclassKohonen.new(
+    d: 2,
+    l: 12,
+    vIn: 3
+);
+::
+
+SECTION:: Match without learning
+
+CODE::
+~result = ~som.training(
+    vecteurInput: [0.2, 0.6, 0.9],
+    gate: 0
+);
+
+~winner = ~result[0];
+~neighbours = ~result[1];
+::
+
+SECTION:: Train with an external time counter
+
+CODE::
+(
+~trainingTime = 1000;
+~trainingTime.do { |step|
+    ~som.training(
+        vecteurInput: [1.0.rand, 1.0.rand, 1.0.rand],
+        time: step + 1,
+        trainingTime: ~trainingTime,
+        gate: 1
+    );
+};
+)
+::
+
+SECTION:: Save and restore map data
+
+CODE::
+~mapData = ~som.getSomWeight(nil);
+~som.setSomWeight(~mapData);
+::

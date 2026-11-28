@@ -1,0 +1,96 @@
+TITLE:: HPclassFractal3D
+summary:: Three-dimensional iterative fractal generator
+categories:: Libraries>Chaotic Systems, Libraries>Fractals
+
+DESCRIPTION::
+HPclassFractal3D generates a three-dimensional iterative fractal using a randomly initialized set of affine transformations.
+
+Each transformation contains twelve coefficients: three coefficients and one offset for each output dimension. On every call to code::next::, one transformation is selected at random and applied to the current three-dimensional state.
+
+During initialization, the class generates 100 transformations and performs 256 warm-up iterations before returning control to the user.
+
+CLASSMETHODS::
+
+METHOD:: new
+Creates and initializes a three-dimensional fractal generator.
+
+ARGUMENT:: nt
+The number of active transformations. Values are intended to be limited to the range 1 to 100. A nil value uses 6 transformations.
+
+ARGUMENT:: x
+The initial value of the first dimension. A nil value selects a random value between -1 and 1.
+
+ARGUMENT:: y
+The initial value of the second dimension. A nil value selects a random value between -1 and 1.
+
+ARGUMENT:: z
+The initial value of the third dimension. A nil value selects a random value between -1 and 1.
+
+RETURNS::
+An HPclassFractal3D instance.
+
+INSTANCEMETHODS::
+
+METHOD:: next
+Generates the next three-dimensional fractal point. Optional arguments can change the number of active transformations or reset the current state before the next iteration.
+
+ARGUMENT:: nt
+An optional new number of active transformations, clipped between 1 and 100.
+
+ARGUMENT:: x
+An optional new value for the first dimension, clipped between -1 and 1.
+
+ARGUMENT:: y
+An optional new value for the second dimension, clipped between -1 and 1.
+
+ARGUMENT:: z
+An optional new value for the third dimension, clipped between -1 and 1.
+
+RETURNS::
+An Array containing the three current fractal values: code::[x, y, z]::.
+
+WARNING::
+In the supplied class implementation, the optional code::y:: and code::z:: arguments in code::next:: are assigned to the first internal state variable rather than to the second and third variables. This help file documents the intended interface. Correct those assignments in the class if independent resetting of all three dimensions is required.
+::
+
+EXAMPLES::
+
+SECTION:: Create a generator
+
+CODE::
+~fractal = HPclassFractal3D.new
+::
+
+SECTION:: Generate points
+
+CODE::
+10.do {
+    ~fractal.next.postln;
+};
+::
+
+SECTION:: Generate a point with new settings
+
+CODE::
+~point = ~fractal.next(
+    nt: 12,
+    x: 0.25,
+    y: -0.25,
+    z: 0.5
+);
+~point.postln;
+::
+
+SECTION:: Use the output as control data
+
+CODE::
+(
+Routine {
+    100.do {
+        var point = ~fractal.next;
+        [\fractalPoint, point].postln;
+        0.05.wait;
+    };
+}.play(AppClock);
+)
+::

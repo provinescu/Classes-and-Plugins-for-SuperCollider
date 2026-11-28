@@ -1,0 +1,113 @@
+TITLE:: HPNeuralNet
+summary:: Simple multilayer neural network with sigmoid activation and backpropagation
+categories:: Libraries>Machine Learning
+
+DESCRIPTION::
+HPNeuralNet implements a feed-forward multilayer neural network. It uses sigmoid activation, a configurable hidden-layer structure, and optional backpropagation learning.
+
+The network initializes its weights and thresholds with random values. The code::next:: method can either evaluate the network or evaluate and train it, depending on the value of code::mode::.
+
+CLASSMETHODS::
+
+METHOD:: new
+Creates and initializes a neural network.
+
+ARGUMENT:: nodesIn
+The number of input nodes. The default value is 3.
+
+ARGUMENT:: layers
+The number of hidden layers. The default value is 1.
+
+ARGUMENT:: nodesLayers
+An Array containing the number of nodes in each hidden layer. Its size should match code::layers::. The default value is code::#[9]::.
+
+ARGUMENT:: nodesOut
+The number of output nodes. The default value is 3.
+
+RETURNS::
+An HPNeuralNet instance.
+
+INSTANCEMETHODS::
+
+METHOD:: load
+Replaces the current weights and thresholds.
+
+ARGUMENT:: p
+The weight matrix. A nil value leaves the current weights unchanged.
+
+ARGUMENT:: s
+The threshold array. A nil value leaves the current thresholds unchanged.
+
+RETURNS::
+The receiver.
+
+METHOD:: save
+Returns the current weights and thresholds.
+
+RETURNS::
+An Array containing code::[weights, thresholds]::.
+
+METHOD:: next
+Evaluates the network and optionally performs one backpropagation update.
+
+ARGUMENT:: dataIn
+The input vector. Its size should match code::nodesIn::.
+
+ARGUMENT:: dataOut
+The target output vector used during training. When nil, code::dataIn:: is used as the target.
+
+ARGUMENT:: mode
+When set to 1, performs learning after the forward pass. Any other value returns the network output without updating weights or thresholds. The default value is 1.
+
+ARGUMENT:: learning
+The learning rate used to update weights and thresholds. The default value is 0.5.
+
+ARGUMENT:: temperature
+Controls the slope of the sigmoid activation. Values are clamped internally to a minimum of code::1.0e-12::. The default value is 1.
+
+RETURNS::
+An Array containing the output activations.
+
+EXAMPLES::
+
+SECTION:: Create and evaluate a network
+
+CODE::
+(
+~network = HPNeuralNet.new(
+    nodesIn: 3,
+    layers: 1,
+    nodesLayers: #[9],
+    nodesOut: 3
+);
+
+~output = ~network.next(
+    dataIn: [0.2, 0.5, 0.8],
+    mode: 0
+);
+~output.postln;
+)
+::
+
+SECTION:: Train the network
+
+CODE::
+(
+100.do {
+    ~network.next(
+        dataIn: [0.2, 0.5, 0.8],
+        dataOut: [0.1, 0.9, 0.3],
+        mode: 1,
+        learning: 0.1,
+        temperature: 1
+    );
+};
+)
+::
+
+SECTION:: Save and restore parameters
+
+CODE::
+~saved = ~network.save;
+~network.load(~saved[0], ~saved[1]);
+::
