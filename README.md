@@ -3,7 +3,7 @@
 > **Provinescu Software Production**  
 > Independent classes, utilities, UGens, and audio plugins for direct use in SuperCollider.
 
-**SuperCollider 3.14 · macOS · Apple silicon and Intel**
+**SuperCollider 3.14 · macOS · Apple silicon and intel**
 
 This repository contains independent tools for sound synthesis, signal processing, algorithmic composition, and musical experimentation.
 
